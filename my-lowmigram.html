@@ -1,0 +1,57 @@
+<!-- mini_app.html -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>LowmiGram Chat</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body { font-family: Arial; padding: 20px; text-align: center; }
+    .msg { text-align: left; background: #e0e0e0; margin: 10px; padding: 10px; border-radius: 10px; }
+    .me { background: #a8dadc; align-self: flex-end; }
+    #input { width: 80%; padding: 10px; }
+  </style>
+</head>
+<body>
+  <h2>💬 Чат</h2>
+  <div id="chat" style="height: 70vh; overflow-y: scroll; display: flex; flex-direction: column;"></div>
+  <input id="input" type="text" placeholder="Напиши сообщение" />
+  <button onclick="send()">Отправить</button>
+
+  <script>
+    const chat = document.getElementById("chat");
+    const input = document.getElementById("input");
+
+    Telegram.WebApp.ready();
+    const user = Telegram.WebApp.initDataUnsafe.user;
+    const botToken = "ВАШ_ТОКЕН";
+    const botUrl = "https://api.telegram.org/bot" + botToken;
+
+    function addMsg(text, me = false) {
+      const div = document.createElement("div");
+      div.className = "msg" + (me ? " me" : "");
+      div.textContent = text;
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function send() {
+      const text = input.value;
+      if (!text) return;
+      addMsg(text, true);
+      fetch(botUrl + "/sendMessage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: "ID_АДМИНА",  // твой ID
+          text: `[Чат ${user.id}] ${text}`
+        })
+      });
+      input.value = "";
+    }
+
+    addMsg("Привет Это тестовый чат.");
+  </script>
+</body>
+</html>
